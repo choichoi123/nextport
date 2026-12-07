@@ -1,0 +1,282 @@
+.panel {
+  --signal-text: #edf7fa;
+  --signal-muted: #c4d2da;
+  --signal-ice: #b5f0ee;
+  --signal-amber: #f7cea1;
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  color: var(--signal-text);
+  color-scheme: dark;
+  background: #101e29;
+  pointer-events: auto;
+}
+
+.loading {
+  place-items: center;
+  padding: 20px;
+}
+
+.tint,
+.portrait,
+.readyJacton,
+.readyLouise,
+.shelter {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.scenery {
+  position: relative;
+  z-index: -1;
+  overflow: hidden;
+  background: radial-gradient(ellipse at 80% 60%, #446477 0, transparent 54%), #131f2a;
+  pointer-events: none;
+}
+
+.panel > .scenery,
+.panel > .readyContent,
+.panel > .sceneContent {
+  grid-area: 1 / 1;
+}
+
+.scenery img {
+  object-fit: cover;
+  object-position: center top;
+}
+
+.readyJacton {
+  inset: 0 0 0 57%;
+}
+
+.readyLouise {
+  inset: 0 25% 0 35%;
+  mask-image: linear-gradient(90deg, transparent 0, #000 24%, #000 70%, transparent 97%);
+}
+
+.readyJacton img {
+  filter: saturate(.8) brightness(.82);
+}
+
+.louiseFront {
+  position: absolute;
+  inset: 0 -100% 0 0;
+}
+
+.portrait {
+  inset: 0 0 0 30%;
+}
+
+.panel[data-story-art="louise"] .portrait {
+  inset: 0 11% 0 41%;
+  mask-image: linear-gradient(90deg, transparent, #000 13% 84%, transparent);
+}
+
+.tint {
+  background:
+    linear-gradient(0deg, #0b151ef5 0, #101b2670 24%, transparent 65%),
+    linear-gradient(90deg, #0c1824 2%, #0c1824e8 28%, #10223349 61%, #13243618 100%);
+}
+
+.shelter {
+  inset: 0 0 0 30%;
+  background:
+    radial-gradient(ellipse at 70% 37%, #e9be6b50 0, transparent 58%),
+    repeating-linear-gradient(90deg, transparent 0 15%, #71839040 15.2% 15.6%, #071023 15.6% 16%, transparent 16% 23%),
+    linear-gradient(180deg, #121d28 0 32%, #2c3230 33% 69%, #1a2530 70%);
+}
+
+.shelter::before {
+  content: '';
+  position: absolute;
+  top: 34%;
+  right: 8%;
+  left: 8%;
+  height: 8%;
+  background: repeating-linear-gradient(90deg, transparent 0 7%, #ffe8a9 8% 18%, transparent 19% 27%);
+  filter: blur(2px) drop-shadow(0 4px 16px #ffc476);
+  transform: perspective(360px) rotateX(-20deg);
+  animation: shelter-glow .65s ease-out both;
+}
+
+.readyContent,
+.sceneContent {
+  align-self: end;
+  width: min(100%, 790px);
+  padding: clamp(22px, 5vh, 64px) clamp(20px, 6vw, 108px);
+  animation: reveal .25s ease-out both;
+}
+
+.readyContent {
+  align-self: center;
+}
+
+.matchup,
+.sceneMeta {
+  color: var(--signal-ice);
+  font-size: clamp(.73rem, 1.1vw, .87rem);
+  font-weight: 700;
+  letter-spacing: .09em;
+}
+
+.matchup span {
+  margin-inline: .48em;
+  color: var(--signal-amber);
+}
+
+.panel .gameTitle {
+  margin: .13em 0 .22em;
+  color: var(--signal-text);
+  font-size: clamp(3.15rem, 8vw, 8.75rem);
+  font-weight: 850;
+  line-height: .98;
+  letter-spacing: -.077em;
+  text-wrap: balance;
+}
+
+.gameTitle span {
+  display: block;
+  margin-top: .23em;
+  color: var(--signal-ice);
+  font-size: .41em;
+  letter-spacing: -.035em;
+}
+
+.sceneMeta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px 10px;
+  align-items: baseline;
+}
+
+.sceneMeta span:first-child {
+  color: var(--signal-amber);
+}
+
+.sceneContent :is(h1, h2) {
+  margin: .2em 0 .32em;
+  color: var(--signal-text);
+  font-size: clamp(1.75rem, 4vw, 4.55rem);
+  font-weight: 780;
+  line-height: 1.07;
+  letter-spacing: -.052em;
+  text-wrap: balance;
+}
+
+.sceneContent :is(h1, h2):focus {
+  outline: none;
+}
+
+.body {
+  max-width: 40ch;
+  color: var(--signal-muted);
+  font-size: clamp(.9rem, 1.35vw, 1.08rem);
+  line-height: 1.65;
+}
+
+.line {
+  margin-top: 12px;
+  padding-left: 13px;
+  border-left: 2px solid var(--signal-amber);
+  color: var(--signal-text);
+  font-size: clamp(.92rem, 1.25vw, 1.12rem);
+  font-weight: 650;
+  line-height: 1.5;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: clamp(12px, 3vh, 26px);
+}
+
+.panel .primary,
+.panel .action {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 9px;
+  min-height: 44px;
+  padding: 8px 15px;
+  border: 1px solid #aac5d174;
+  border-radius: 5px;
+  color: var(--signal-text);
+  background: #172835eb;
+  font: 700 .86rem/1.3 system-ui, sans-serif;
+  text-align: center;
+  text-decoration: none;
+}
+
+.panel .primary {
+  border-color: #dafffb;
+  color: #071c20;
+  background: var(--signal-ice);
+}
+
+.action:hover {
+  border-color: var(--signal-ice);
+  background: #294453;
+}
+
+.primary:enabled:hover,
+a.primary:hover {
+  background: #e1fffb;
+}
+
+.panel :is(button, a):focus-visible {
+  outline: 2px solid var(--signal-amber);
+  outline-offset: 3px;
+}
+
+.controls,
+.counter {
+  display: block;
+  margin-top: 12px;
+  color: var(--signal-muted);
+  font-size: .74rem;
+  line-height: 1.4;
+}
+
+.counter {
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes reveal {
+  from { opacity: .7; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes shelter-glow {
+  from { opacity: .35; }
+  to { opacity: 1; }
+}
+
+@media (max-width: 650px) {
+  .readyJacton { inset: 0 0 5% 41%; }
+  .readyLouise { inset: 0 25% 5% 0; }
+  .portrait { inset: 0 0 10% 10%; }
+  .panel[data-story-art="louise"] .portrait { inset: 0 12% 10% 18%; }
+  .shelter { inset: 0; }
+  .tint {
+    background:
+      linear-gradient(90deg, #0d1a26b0, #10223312 80%),
+      linear-gradient(0deg, #0b151e 0, #0b151ef7 22%, #10202bb5 57%, #12202d14 100%);
+  }
+  .readyContent { align-self: end; }
+  .panel .gameTitle { font-size: clamp(2.85rem, 12vw, 5.1rem); }
+  .sceneContent :is(h1, h2) { text-wrap: pretty; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .readyContent,
+  .sceneContent,
+  .shelter::before { animation: none; }
+}
