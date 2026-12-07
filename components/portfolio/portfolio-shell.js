@@ -53,6 +53,7 @@ export default function PortfolioShell({
   mainId = 'portfolio-main',
   languageQuery,
   immersive = false,
+  showHeader = true,
 }) {
   const router = useRouter()
   const locale = normalizeLocale(router.locale)
@@ -65,7 +66,7 @@ export default function PortfolioShell({
   const canonical = `${siteOrigin}${localePath(router.pathname, locale)}`
   const websiteSchema = getPortfolioWebsiteSchema(router.pathname, { preview })
   const [hash, setHash] = useState('')
-  const compactPlayground = activePage === 'playground'
+  const compactPlayground = showHeader && activePage === 'playground'
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const menuToggleRef = useRef(null)
   const menuPanelRef = useRef(null)
@@ -144,14 +145,14 @@ export default function PortfolioShell({
         </>}
       </Head>
       <PortfolioBrandFavicon />
-      <a className={styles.skipLink} href={`#${mainId}`}>{nav.skip}</a>
+      {showHeader && <a className={styles.skipLink} href={`#${mainId}`}>{nav.skip}</a>}
       {preview && <div className={styles.previewBar}>
         <div className={styles.container}>
           <span><span className={styles.previewDot} />{nav.preview}{examples && <span className={styles.exampleLabel}>{nav.examples}</span>}</span>
           <Link href="/archive" locale="ko">{nav.archive} <Arrow diagonal /></Link>
         </div>
       </div>}
-      <header className={`${styles.header}${compactPlayground ? ` ${styles.compactPlaygroundHeader}` : ''}`}
+      {showHeader && <header className={`${styles.header}${compactPlayground ? ` ${styles.compactPlaygroundHeader}` : ''}`}
         onKeyDown={event => {
           if (mobileMenuOpen && event.key === 'Escape') {
             event.preventDefault()
@@ -189,7 +190,7 @@ export default function PortfolioShell({
             </div>
           </div>
         </div>}
-      </header>
+      </header>}
       <main id={mainId}>{children}</main>
       {!immersive && <footer className={`${styles.footer} ${styles.container}`}>
         <span>CHOI JI HOON<span className={styles.footerDot}>.</span></span>
