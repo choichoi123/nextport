@@ -5,6 +5,7 @@ import vm from 'node:vm'
 import { createRequire } from 'node:module'
 import { fileURLToPath } from 'node:url'
 import { BASEBALL_CAREER_BRAND } from '../lib/playground-baseball-brand.mjs'
+import { FROST_SIGNAL_BRAND } from '../lib/playground-frost-signal-brand.mjs'
 import { localePath } from '../lib/portfolio-i18n.mjs'
 
 const require = createRequire(import.meta.url)
@@ -56,6 +57,7 @@ function renderPage(path, { locale = 'ko', environment = 'production', props = {
       if (name === 'next/head') return { __esModule: true, default: ({ children }) => { seen.heads++; return React.createElement(React.Fragment, null, children) } }
       if (name.endsWith('/playground-shell') || name.endsWith('/portfolio-shell')) return { __esModule: true, default: shell }
       if (name.endsWith('/playground-baseball-brand.mjs')) return { BASEBALL_CAREER_BRAND }
+      if (name.endsWith('/playground-frost-signal-brand.mjs')) return { FROST_SIGNAL_BRAND }
       if (name === '@/lib/server/baseball-db.mjs') return { readBaseballCareerAvailability: () => serverAvailability }
       if (name === '@/lib/server/baseball-version.mjs') return { createBaseballDataVersions: async () => ({ fixture: 'baseballVersions' }) }
       if (name === '@/lib/server/baseball-at-bat-api.mjs') return { createBaseballAtBatVersions: async () => ({ fixture: 'atBatStorageVersions' }) }
@@ -104,13 +106,14 @@ const expected = {
 }
 
 for (const locale of ['ko', 'en']) {
-  test(`${locale} 놀이터는 기존 두 게임의 이름·경로·설명과 고유 접근성 연결을 유지한다`, () => {
+  test(`${locale} 놀이터는 게임 카드의 이름·경로·설명과 고유 접근성 연결을 제공한다`, () => {
     for (const environment of ['development', 'production']) {
       const { html, seen } = renderPage('pages/playground/index.js', { locale, environment })
       const text = expected[locale]
       assert.ok(html.includes(`lang="${locale}"`))
       for (const [href, title, description, id] of [
         ['/playground/sprint', text.sprint, text.sprintDescription, 'playground-sprint-description'],
+        ['/playground/frost-signal', FROST_SIGNAL_BRAND[locale].title, FROST_SIGNAL_BRAND[locale].description, 'playground-frost-description'],
         ['/playground/controls', text.controls, text.controlsDescription, 'playground-controls-description'],
       ]) {
         const link = anchor(html, href)
@@ -121,6 +124,7 @@ for (const locale of ['ko', 'en']) {
       }
       const ids = [...html.matchAll(/\bid="([^"]+)"/gu)].map(match => match[1])
       assert.equal(new Set(ids).size, ids.length)
+      assert.ok(seen.links.every(link => link.href !== '/playground/frost-training'))
       assert.equal(seen.careerLoads, 0, '목록 SSR은 육성 게임을 초기화하지 않는다')
     }
   })

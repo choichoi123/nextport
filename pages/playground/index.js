@@ -3,14 +3,15 @@ import Image from 'next/image'
 import { useRouter } from 'next/router'
 import PlaygroundShell from '@/components/playground/playground-shell'
 import { BASEBALL_CAREER_BRAND } from '@/lib/playground-baseball-brand.mjs'
+import { FROST_SIGNAL_BRAND } from '@/lib/playground-frost-signal-brand.mjs'
 import styles from '@/styles/playground-index.module.css'
 
 const copy = {
   ko: {
     title: '놀이터 | 최지훈 포트폴리오',
-    description: '100m 달리기, 오늘부터 타자와 조작 연습을 골라 즐기는 작은 놀이터입니다.',
+    description: '100m 달리기, 오늘부터 타자, 빙점: 세 번째 신호와 조작 연습을 즐길 수 있는 놀이터입니다.',
     heading: ['게임을 고르고,', '나만의 리듬으로.'],
-    introduction: '100m 질주부터 나만의 타자를 키우는 야구까지. 해보고 싶은 것을 골라보세요.',
+    introduction: '100m 질주, 타자 육성, 얼어붙은 지하 플랫폼에서의 결투 중 골라보세요.',
     collection: '게임 선택',
     practice: '가볍게 시작하는 조작 연습',
     cardTitle: '방향키·Space 조작 연습',
@@ -33,12 +34,14 @@ const copy = {
     baseballStatus: '오늘부터 타자 준비 상태 보기',
     baseballNotice: '육성과 선수 저장·복구는 준비 중입니다. 게임 소개에서 현재 제공 범위를 확인해 주세요.',
     baseballPreviewNotice: 'Preview 전용 검수 기록으로 육성과 저장·복구를 시험합니다. 공개 서비스의 기록과 분리됩니다.',
+    frostInput: 'PC · 마우스와 키보드',
+    frostStart: '빙점 시작하기',
   },
   en: {
     title: 'Playground | Jihoon Choi Portfolio',
-    description: 'Choose the 100m sprint, Batter Journey or a little controls practice.',
+    description: 'Play the 100m sprint, Batter Journey, Frostline: The Third Signal or a little controls practice.',
     heading: ['Choose a game.', 'Find your rhythm.'],
-    introduction: 'From a 100m dash to growing your own batter. Choose your next game.',
+    introduction: 'Run 100 metres, build a batting career or duel on a frozen railway platform.',
     collection: 'Choose your game',
     practice: 'Warm up with the controls',
     cardTitle: 'Arrow keys & Space practice',
@@ -61,6 +64,8 @@ const copy = {
     baseballStatus: 'View Batter Journey status',
     baseballNotice: 'Career play, player saves and recovery are in preparation. Open the game introduction to see what is available.',
     baseballPreviewNotice: 'Try career play, saves and recovery with Preview test records, separate from the public service.',
+    frostInput: 'Desktop · Mouse and keyboard',
+    frostStart: 'Play Frostline',
   },
 }
 
@@ -86,6 +91,7 @@ export default function Playground({ baseballCareerAvailability = 'preparing' })
   const english = useRouter().locale === 'en'
   const text = copy[english ? 'en' : 'ko']
   const brand = BASEBALL_CAREER_BRAND[english ? 'en' : 'ko']
+  const frost = FROST_SIGNAL_BRAND[english ? 'en' : 'ko']
   const development = process.env.NODE_ENV === 'development'
   const preview = !development && baseballCareerAvailability === 'preview'
   const production = !development && baseballCareerAvailability === 'production'
@@ -137,6 +143,19 @@ export default function Playground({ baseballCareerAvailability = 'preparing' })
               {(preview || !available) && <p className={styles.baseballNotice}>{preview ? text.baseballPreviewNotice : text.baseballNotice}</p>}
               <span className={styles.playgroundInput}>{text.baseballInput}</span>
               <span className={styles.playgroundStart}>{baseballAction}<span aria-hidden="true">↗</span></span>
+            </div>
+          </Link>
+          <Link href="/playground/frost-signal" prefetch={false} className={styles.playgroundCard} aria-label={text.frostStart}
+            aria-describedby="playground-frost-description">
+            <div className={styles.frostDiagram} aria-hidden="true">
+              <Image src="/images/playground/frost-training/jacton-concept.webp" alt="" fill
+                sizes="(max-width: 760px) 100vw, 560px" className={styles.frostBackdrop} />
+            </div>
+            <div className={styles.playgroundCardBody}>
+              <h3 className={styles.playgroundCardTitle}>{frost.title}</h3>
+              <p id="playground-frost-description" className={styles.playgroundCardDescription}>{frost.description}</p>
+              <span className={styles.playgroundInput}>{text.frostInput}</span>
+              <span className={styles.playgroundStart}>{text.frostStart}<span aria-hidden="true">↗</span></span>
             </div>
           </Link>
         </section>
