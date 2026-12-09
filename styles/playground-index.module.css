@@ -48,6 +48,39 @@
   padding-top: 32px;
 }
 
+.guitarEntry {
+  display: flex;
+  align-items: center;
+  gap: clamp(12px, 3vw, 28px);
+  margin-top: 26px;
+  padding: 12px clamp(12px, 2.5vw, 24px) 12px 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+}
+.guitarEntry:hover { border-color: var(--accent); }
+.guitarEntry:focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; }
+.guitarEntry h2 { margin: 0; font-size: clamp(18px, 2.4vw, 23px); letter-spacing: -.025em; }
+.guitarEntry p { margin: 4px 0 0; color: var(--muted); font-size: 13px; line-height: 1.6; }
+.guitarArrow { margin-left: auto; color: var(--accent); font-size: 22px; }
+.fretboard {
+  position: relative;
+  flex: 0 0 clamp(55px, 14vw, 138px);
+  height: 62px;
+  overflow: hidden;
+  border-radius: 6px;
+  background:
+    radial-gradient(circle at 54% 50%, #eed5a1 0 3px, transparent 3.5px),
+    repeating-linear-gradient(90deg, transparent 0 calc(32% - 2px), #ccaa80 calc(32% - 2px) 32%),
+    linear-gradient(110deg, #553625, #392c22);
+}
+.fretboard::after {
+  position: absolute;
+  inset: 7px 0;
+  background: repeating-linear-gradient(0deg, transparent 0 4px, #e6d2a6ad 4px 5px, transparent 5px 8px);
+  content: "";
+}
+
 .practiceCollection { padding-top: 34px; }
 
 .playgroundCollectionTitle {

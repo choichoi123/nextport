@@ -9,9 +9,11 @@ import styles from '@/styles/playground-index.module.css'
 const copy = {
   ko: {
     title: '놀이터 | 최지훈 포트폴리오',
-    description: '100m 달리기, 오늘부터 타자, 빙점: 세 번째 신호와 조작 연습을 즐길 수 있는 놀이터입니다.',
-    heading: ['게임을 고르고,', '나만의 리듬으로.'],
-    introduction: '100m 질주, 타자 육성, 얼어붙은 지하 플랫폼에서의 결투 중 골라보세요.',
+    description: '100m 달리기, 오늘부터 타자, 빙점: 세 번째 신호를 즐기고, 기타 공부에서 연주 영상의 TAB을 연습하세요.',
+    heading: ['놀고, 연습하고,', '나만의 리듬으로.'],
+    introduction: '기타를 꺼내 한 마디를 익히거나, 오늘 도전할 게임을 골라보세요.',
+    guitarTitle: '기타 공부',
+    guitarDescription: '연주 영상의 TAB과 손가락 운지를 한 마디씩 연습하세요.',
     collection: '게임 선택',
     practice: '가볍게 시작하는 조작 연습',
     cardTitle: '방향키·Space 조작 연습',
@@ -39,9 +41,11 @@ const copy = {
   },
   en: {
     title: 'Playground | Jihoon Choi Portfolio',
-    description: 'Play the 100m sprint, Batter Journey, Frostline: The Third Signal or a little controls practice.',
-    heading: ['Choose a game.', 'Find your rhythm.'],
-    introduction: 'Run 100 metres, build a batting career or duel on a frozen railway platform.',
+    description: 'Play the 100m sprint, Batter Journey or Frostline: The Third Signal, or practise video tablature in Guitar Study.',
+    heading: ['Play and practise.', 'Find your rhythm.'],
+    introduction: 'Pick up your guitar and learn a bar, or choose a game to play.',
+    guitarTitle: 'Guitar Study',
+    guitarDescription: 'Practise a guitar video one bar at a time with TAB and fingering.',
     collection: 'Choose your game',
     practice: 'Warm up with the controls',
     cardTitle: 'Arrow keys & Space practice',
@@ -112,6 +116,16 @@ export default function Playground({ baseballCareerAvailability = 'preparing' })
           </div>
           <p className={styles.playgroundIntroduction}>{text.introduction}</p>
         </section>
+
+        <Link href="/playground/guitar" prefetch={false} className={styles.guitarEntry}
+          aria-labelledby="playground-guitar-title" aria-describedby="playground-guitar-description">
+          <span className={styles.fretboard} aria-hidden="true" />
+          <div>
+            <h2 id="playground-guitar-title">{text.guitarTitle}</h2>
+            <p id="playground-guitar-description">{text.guitarDescription}</p>
+          </div>
+          <span aria-hidden="true" className={styles.guitarArrow}>↗</span>
+        </Link>
 
         <section className={styles.playgroundCollection} aria-labelledby="playground-collection-title">
           <h2 id="playground-collection-title" className={styles.playgroundCollectionTitle}>{text.collection}</h2>
