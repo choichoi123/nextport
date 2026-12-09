@@ -1,0 +1,46 @@
+.practice {
+  max-width: 780px;
+  margin-top: 18px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--surface);
+}
+
+.frame {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  min-height: 200px;
+  background: var(--soft);
+}
+
+.frame iframe { position: absolute; inset: 0; display: block; width: 100%; height: 100%; border: 0; }
+
+.form { padding: 16px; }
+.form fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
+.form legend { padding: 0; color: var(--ink); font-size: 15px; font-weight: 650; }
+.controls { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px 16px; margin-top: 9px; }
+.pair { flex: 1 1 145px; min-width: 0; }
+.pair label { display: block; margin-bottom: 4px; color: var(--muted); font-size: 13px; font-weight: 600; }
+.pair > div { display: flex; gap: 4px; }
+.pair input, .controls button {
+  min-height: 44px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+}
+.pair input { width: 5em; min-width: 0; flex: 1; padding: 0 8px; font-size: 16px; font-variant-numeric: tabular-nums; }
+.controls button { padding: 0 10px; font-size: 13px; font-weight: 600; white-space: nowrap; cursor: pointer; }
+.controls .repeat { background: var(--ink); color: var(--paper); }
+.controls :disabled { opacity: .55; cursor: default; }
+.controls :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.form p { margin: 7px 0 0; font-size: 13px; color: var(--muted); overflow-wrap: anywhere; }
+.form p:empty { margin: 0; }
+
+@media (max-width: 560px) {
+  .controls { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+  .repeat { grid-column: 1 / -1; }
+  .pair > div { flex-wrap: wrap; }
+}
