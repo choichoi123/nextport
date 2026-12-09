@@ -3,6 +3,7 @@ import { useRouter } from 'next/router'
 import PlaygroundShell from '@/components/playground/playground-shell'
 import GuitarScore from '@/components/playground/guitar-score'
 import GuitarVideoPractice from '@/components/playground/guitar-video-practice'
+import GuitarPdfDownload from '@/components/playground/guitar-pdf-download'
 import { parseYouTubeVideoId, getCuratedGuitarScore, mergeGuitarScanMeasures } from '@/lib/guitar-study.mjs'
 import styles from '@/styles/guitar-study.module.css'
 
@@ -225,8 +226,11 @@ export default function GuitarStudyPage() {
             {status === 'curated' ? text.curatedReady(measures.length) : text.ready + ' · 100%'}
           </small>}
           {message && <p className={styles.notice} role="status">{message}</p>}
-          {measures.length > 0 && <GuitarScore key={source.videoId} measures={measures} language={language}
-            onSeek={seconds => setPlayer(previous => ({ start: Math.max(0, Math.floor(seconds)), count: (previous?.count || 0) + 1, fromScore: true }))} />}
+          {measures.length > 0 && <>
+            <GuitarPdfDownload key={source.videoId + '-' + language} source={source} measures={measures} status={status} language={language} />
+            <GuitarScore key={source.videoId} measures={measures} language={language}
+              onSeek={seconds => setPlayer(previous => ({ start: Math.max(0, Math.floor(seconds)), count: (previous?.count || 0) + 1, fromScore: true }))} />
+          </>}
           <VideoSource source={source} player={player} setPlayer={setPlayer} text={text} />
         </div>}
       </div>

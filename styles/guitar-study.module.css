@@ -114,6 +114,10 @@
 
 .results { display: grid; gap: 16px; margin-top: 24px; min-width: 0; }
 .results > * { min-width: 0; }
+.pdfAction { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; }
+.pdfAction button:disabled { cursor: progress; opacity: .68; }
+.pdfAction button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.pdfAction small { color: var(--accent); }
 .ready { color: var(--muted); font-size: 12px; font-weight: 600; }
 .ready + .notice { margin-top: -10px; }
 .notice, .error { font-size: 14px; line-height: 1.7; word-break: keep-all; overflow-wrap: anywhere; }
