@@ -13,12 +13,15 @@ const copy = {
     description: 'YouTube 연주 영상의 TAB을 한 마디씩 펼쳐 보고 왼손 운지를 연습하세요.',
     label: 'YouTube 영상 주소', placeholder: '연습할 영상의 링크를 붙여 넣으세요',
     submit: '악보 열기', working: '불러오는 중', cancel: '취소', ready: '영상 판독 완료',
-    curatedReady: count => '원본 대조 악보 · ' + count + '마디',
+    curatedReady: (count, excerpt) => (excerpt ? '원본 대조 발췌 악보' : '원본 대조 악보') + ' · ' + count + '마디',
     sourceStep: '영상 출처 확인 중',
     segmentStep: (done, total) => '악보 판독 중 · ' + done + '/' + total + '구간 완료',
     source: '원본 영상', original: 'YouTube에서 보기', show: '영상 펼치기', hide: '영상 접기',
     publisher: '편곡자 악보', license: 'CC BY 라이선스', youtubeLicense: 'YouTube 라이선스 안내', permission: '재사용 허락이 확인된 영상',
-    curated: 'Solacoustic의 원본 영상과 대조한 TAB입니다. 음 아래의 왼손 운지는 연습용 추천입니다.',
+    excerptPermission: '발췌 악보 게시 허락 확인',
+    curated: '원본 영상과 대조한 전체 TAB입니다. 음 아래의 왼손 운지는 연습용 추천입니다.',
+    curatedExcerpt: '원본 영상과 대조한 도입부 발췌입니다. 음 아래의 왼손 운지는 연습용 추천입니다.',
+    capo: fret => `카포는 ${fret}프렛에 끼우세요. TAB의 프렛 번호는 카포 기준입니다.`,
     complete: 'AI가 읽은 연습용 초안입니다. 줄 번호와 마지막 마디는 원본 영상에서 한 번 더 확인하세요.',
     partial: '부분 악보입니다. AI가 영상에서 읽은 마디만 원래 번호로 표시했습니다.',
     interrupted: '분석이 중간에 멈췄습니다. 완료한 구간에서 읽은 마디를 먼저 표시합니다.',
@@ -41,12 +44,15 @@ const copy = {
     description: 'Practice fretting one measure at a time with tablature from a YouTube performance.',
     label: 'YouTube video URL', placeholder: 'Paste the video link you want to practice',
     submit: 'Open TAB', working: 'Loading', cancel: 'Cancel', ready: 'Video scan complete',
-    curatedReady: count => 'Source-checked TAB · ' + count + ' bars',
+    curatedReady: (count, excerpt) => (excerpt ? 'Source-checked TAB excerpt' : 'Source-checked TAB') + ' · ' + count + ' bars',
     sourceStep: 'Checking the video source',
     segmentStep: (done, total) => 'Reading TAB · ' + done + '/' + total + ' sections complete',
     source: 'Original video', original: 'Watch on YouTube', show: 'Show video', hide: 'Hide video',
     publisher: 'Arranger’s score', license: 'CC BY license', youtubeLicense: 'YouTube licensing guide', permission: 'Permission to reuse confirmed',
-    curated: 'Checked against Solacoustic’s original video. The left-hand fingerings under the notes are practice suggestions.',
+    excerptPermission: 'Permission to publish this excerpt confirmed',
+    curated: 'This full TAB was checked against the original video. The left-hand fingerings under the notes are practice suggestions.',
+    curatedExcerpt: 'This excerpt from the intro was checked against the original video. The left-hand fingerings under the notes are practice suggestions.',
+    capo: fret => `Place the capo at fret ${fret}. TAB fret numbers are relative to the capo.`,
     complete: 'This is an AI-read practice draft. Check the string numbers and the final bar against the original video.',
     partial: 'Partial score. Measures the AI could read are shown with their original numbers.',
     interrupted: 'Analysis stopped before the end. The score shows measures from the completed sections.',
@@ -86,7 +92,7 @@ function readingStatus(measures, uncertain) {
   return uncertain || partial ? 'partial' : 'complete'
 }
 
-function VideoSource({ source, player, setPlayer, text }) {
+function VideoSource({ source, player, setPlayer, text, excerpt }) {
   const language = useRouter().locale === 'en' ? 'en' : 'ko'
   const start = player?.start ?? 0
   const url = 'https://www.youtube.com/watch?v=' + source.videoId
@@ -108,16 +114,16 @@ function VideoSource({ source, player, setPlayer, text }) {
           onClick={() => setPlayer(player ? null : { start: 0, count: 0 })}>{player ? text.hide : text.show}</button>
       </div>
       {player && <div ref={videoRef}><GuitarVideoPractice key={source.videoId + '-' + player.count}
-        videoId={source.videoId} title={source.title || text.source} start={start}
+        videoId={source.videoId} title={source.title || text.source} start={start} end={player.end}
         duration={source.durationSeconds} language={language} /></div>}
       <div className={styles.references}>
-        <a href={url + (start ? '&t=' + start + 's' : '')} target="_blank" rel="noreferrer">{text.original} ↗</a>
+        <a href={url + (start >= 1 ? '&t=' + Math.floor(start) + 's' : '')} target="_blank" rel="noreferrer">{text.original} ↗</a>
         {source.sheetUrl && <a href={source.sheetUrl} target="_blank" rel="noreferrer">{text.publisher} ↗</a>}
         {source.license === 'cc-by' && <>
           <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">{text.license} ↗</a>
           <a href="https://support.google.com/youtube/answer/2797468" target="_blank" rel="noreferrer">{text.youtubeLicense} ↗</a>
         </>}
-        {source.license === 'permission' && <span>{text.permission}</span>}
+        {source.license === 'permission' && <span>{excerpt ? text.excerptPermission : text.permission}</span>}
       </div>
     </section>
   )
@@ -191,8 +197,18 @@ export default function GuitarStudyPage() {
   }
 
   const { progress, source, status, error, measures } = study
-  const message = status && text[status]
+  const excerpt = status === 'curated' && Number.isFinite(source.excerptEndSeconds)
+  const capoFret = status === 'curated' ? source.capoFret : null
+  const message = excerpt ? text.curatedExcerpt : status && text[status]
   const progressLabel = progress && (progress.stage ? text[progress.stage] : text.segmentStep(progress.done, progress.total))
+
+  function watchMeasure(seconds) {
+    const start = Math.max(0, excerpt ? seconds : Math.floor(seconds))
+    const end = excerpt ? measures.find(measure => measure.startSeconds > start
+      && measure.startSeconds < source.excerptEndSeconds)?.startSeconds ?? source.excerptEndSeconds : undefined
+    setPlayer(previous => ({ start, end, count: (previous?.count || 0) + 1, fromScore: true }))
+  }
+
   return (
     <PlaygroundShell title={text.title} description={text.description}>
       <div className={styles.page}>
@@ -223,15 +239,14 @@ export default function GuitarStudyPage() {
         </section>
         {source && !progress && <div className={styles.results}>
           {measures.length > 0 && status !== 'interrupted' && <small className={styles.ready}>
-            {status === 'curated' ? text.curatedReady(measures.length) : text.ready + ' · 100%'}
+            {status === 'curated' ? text.curatedReady(measures.length, excerpt) : text.ready + ' · 100%'}
           </small>}
-          {message && <p className={styles.notice} role="status">{message}</p>}
+          {message && <p className={styles.notice} role="status">{message}{capoFret > 0 && ' ' + text.capo(capoFret)}</p>}
           {measures.length > 0 && <>
             <GuitarPdfDownload key={source.videoId + '-' + language} source={source} measures={measures} status={status} language={language} />
-            <GuitarScore key={source.videoId} measures={measures} language={language}
-              onSeek={seconds => setPlayer(previous => ({ start: Math.max(0, Math.floor(seconds)), count: (previous?.count || 0) + 1, fromScore: true }))} />
+            <GuitarScore key={source.videoId} measures={measures} language={language} onSeek={watchMeasure} />
           </>}
-          <VideoSource source={source} player={player} setPlayer={setPlayer} text={text} />
+          <VideoSource source={source} player={player} setPlayer={setPlayer} text={text} excerpt={excerpt} />
         </div>}
       </div>
     </PlaygroundShell>

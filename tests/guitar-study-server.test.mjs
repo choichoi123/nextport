@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { createGuitarStudyService, guitarStudyHandler, readGuitarScan } from '../lib/guitar-study-server.mjs'
+import { getCuratedGuitarScore } from '../lib/guitar-study.mjs'
 
 const id = 'D2s3L46gt08'
 const url = 'https://www.youtube.com/watch?v=' + id
@@ -26,9 +27,26 @@ test('the approved arrangement opens with its credits and no external API calls'
   assert.equal(source.sourceUrl, 'https://www.youtube.com/watch?v=tIl3YVEWF4c')
   assert.equal(source.author, 'Solacoustic')
   assert.equal(source.segmentCount, 0)
+  assert.ok(!Object.hasOwn(source, 'excerptEndSeconds'))
+  assert.ok(!Object.hasOwn(source, 'capoFret'))
   await assert.rejects(service.analyze(exampleUrl, 0), matchesError(409, 'score_available'))
   await assert.rejects(service.source('https://example.com/watch?v=' + id), matchesError(400, 'invalid_url'))
   assert.equal(calls, 0)
+})
+
+test('approved excerpt source supplies its practice end and capo without requesting a full scan', async () => {
+  const videoId = 'i4TNs-BjiYE'
+  const input = 'https://youtu.be/' + videoId
+  const score = getCuratedGuitarScore(videoId)
+  const service = createGuitarStudyService({ env: {}, fetcher: async () => { throw new Error('offline') } })
+  const source = await service.source(input)
+  assert.equal(source.mode, 'curated')
+  assert.equal(source.license, 'permission')
+  assert.equal(source.segmentCount, 0)
+  assert.ok(Number.isFinite(source.excerptEndSeconds))
+  assert.equal(source.excerptEndSeconds, score.excerptEndSeconds)
+  assert.equal(source.capoFret, 3)
+  await assert.rejects(service.analyze(input, 0), matchesError(409, 'score_available'))
 })
 
 test('generic videos retain real oEmbed credits and distinct inaccessible / unavailable results', async () => {

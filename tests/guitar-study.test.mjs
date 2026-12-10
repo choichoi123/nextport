@@ -177,3 +177,35 @@ test('the source-checked score preserves bar order, chord positions, and suggest
   const tenth = measures.find(m => m.number === 10).steps
   assert.deepEqual(tenth[8].notes.map(n => [n.string, n.fret]), [[1,'9'], [4,'9']])
 })
+
+test('Shin Izumi intro keeps the original TAB positions, rests, and held notes', () => {
+  const score = getCuratedGuitarScore('i4TNs-BjiYE')
+  assert.equal(score.capoFret, 3)
+  assert.equal(score.author, 'Shin Izumi')
+  assert.deepEqual(score.measures.map(bar => bar.number), [1, 2, 3, 4, 5, 6, 7, 8])
+  assert.equal(groupGuitarMeasures(score.measures).length, 8)
+  assert.ok(score.measures.at(-1).startSeconds < score.excerptEndSeconds)
+  assert.ok(score.excerptEndSeconds < score.durationSeconds)
+  const [first, second, , , fifth, sixth, , eighth] = score.measures
+  assert.deepEqual(first.steps[0].notes.map(({ string, fret }) => [string, fret]), [[1, '3'], [2, '1'], [3, '2'], [6, '1']])
+  assert.equal(first.steps[1].rest, true)
+  assert.ok(second.steps[0].notes.every(note => note.tied))
+  assert.deepEqual(fifth.steps[0].notes.map(({ string, fret }) => [string, fret]), [[2, '1'], [3, '2'], [4, '3'], [6, '1']])
+  assert.equal(fifth.steps.at(-1).notes[0].fret, sixth.steps[0].notes[0].fret)
+  assert.deepEqual(sixth.steps[0].notes.map(note => Boolean(note.tied)), [true, false])
+  assert.deepEqual(eighth.steps[0].notes.map(note => note.string), [2, 3, 4, 6])
+  for (const [index, bar] of score.measures.entries()) {
+    assert.ok(!index || score.measures[index - 1].startSeconds < bar.startSeconds)
+    let ticks = 0
+    for (const step of bar.steps) {
+      assert.equal(step.onsetTicks, ticks)
+      ticks += step.durationTicks
+      assert.equal(new Set(step.notes.map(note => note.string)).size, step.notes.length)
+      for (const note of step.notes) {
+        if (note.fret === '0' || note.fret === 'x') assert.equal(note.finger, undefined)
+        else assert.equal(note.fingerSource, 'suggested')
+      }
+    }
+    assert.equal(ticks, 384)
+  }
+})

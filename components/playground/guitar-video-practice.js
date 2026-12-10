@@ -52,14 +52,14 @@ function getPlayerApi() {
   return apiPending
 }
 
-export default function GuitarVideoPractice({ videoId, title, start = 0, duration, language }) {
+export default function GuitarVideoPractice({ videoId, title, start = 0, end, duration, language }) {
   const text = copy[language] || copy.ko
   const container = useRef(null)
   const player = useRef(null)
   const controller = useRef(null)
   const [status, setStatus] = useState('loading')
   const [startText, setStartText] = useState(() => formatVideoTime(start))
-  const [endText, setEndText] = useState('')
+  const [endText, setEndText] = useState(() => Number.isFinite(end) ? formatVideoTime(end) : '')
   const [notice, setNotice] = useState('')
   const [loop, setLoop] = useState(null)
 
@@ -67,7 +67,7 @@ export default function GuitarVideoPractice({ videoId, title, start = 0, duratio
     const holder = container.current
     const frame = document.createElement('iframe')
     frame.src = 'https://www.youtube-nocookie.com/embed/' + videoId + '?' + new URLSearchParams({
-      enablejsapi: '1', playsinline: '1', origin: window.location.origin, start: String(start),
+      enablejsapi: '1', playsinline: '1', origin: window.location.origin, start: String(Math.floor(start)),
     })
     frame.title = title
     frame.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen'

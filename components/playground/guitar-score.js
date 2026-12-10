@@ -8,6 +8,7 @@ const FINGERS = {
   약: ['약지', 'Ring', 'R'], 새: ['새끼', 'Pinky', 'P'],
 }
 const TECHNIQUES = {
+  arpeggio: ['아르페지오', 'Arpeggio'],
   'hammer-on': ['해머온', 'Hammer-on'], 'pull-off': ['풀오프', 'Pull-off'],
   'slide-start': ['슬라이드 시작', 'Start slide'], 'slide-end': ['슬라이드 도착', 'End slide'],
   'slide-out-down': ['낮은 프렛 쪽으로 미끄러져 떼기', 'Slide down and release'],
@@ -17,6 +18,11 @@ const TECHNIQUES = {
 }
 
 function describeNote(note, en) {
+  const description = describeFret(note, en)
+  return note.tied ? description + (en ? ' · held' : ' · 이어 울림') : description
+}
+
+function describeFret(note, en) {
   const { string, fret, finger, fingerSource } = note
   const stringName = en ? 'String ' + string : string + '번 줄'
   if (fret === 'x') return stringName + (en ? ' muted' : ' 뮤트')
@@ -151,7 +157,9 @@ export default function GuitarScore({ measures, language = 'ko', onSeek }) {
                 </span>
                 <span className={styles.strings} aria-hidden="true">
                   {entry.rest && <b className={styles.rest}>{en ? 'Rest' : '쉼'}</b>}
-                  {notes.map(note => <b key={note.string} style={{ '--string-number': note.string }}>{note.fret === 'x' ? '×' : note.fret}</b>)}
+                  {notes.map(note => <b key={note.string} style={{ '--string-number': note.string }}>
+                    {note.tied ? '(' + note.fret + ')' : note.fret === 'x' ? '×' : note.fret}
+                  </b>)}
                 </span>
                 <span className={styles.fingers} aria-hidden="true">
                   {notes.map(note => <span key={note.string} data-origin={note.fingerSource}>

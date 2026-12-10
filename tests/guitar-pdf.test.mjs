@@ -37,7 +37,7 @@ test('long and partial AI readings retain every step and their original position
   assert.equal(guitarPdfFilename('연습: 기타/곡?'), '연습 기타 곡 - TAB.pdf')
 })
 
-test('loaded AI results render with the partial label and source links without network access', async t => {
+function recordPageLabels(t) {
   const labels = []
   const ctx = {
     fillText: value => labels.push(value),
@@ -50,6 +50,11 @@ test('loaded AI results render with the partial label and source links without n
   }
   globalThis.document = { createElement: () => canvas }
   t.after(() => { delete globalThis.document })
+  return labels
+}
+
+test('loaded AI results render with the partial label and source links without network access', async t => {
+  const labels = recordPageLabels(t)
   const fetch = t.mock.method(globalThis, 'fetch', () => { throw new Error('PDF should not use the network') })
   const pdf = await createGuitarStudyPdf({
     source: { title: 'Practice', sourceUrl: 'https://www.youtube.com/watch?v=Z0YrlJ9Pw4M', license: 'cc-by' },
@@ -61,4 +66,23 @@ test('loaded AI results render with the partial label and source links without n
   assert.ok(labels.includes('Bar 4 · partial'))
   assert.match(await pdf.text(), /creativecommons\.org\/licenses\/by\/4\.0/)
   assert.equal(fetch.mock.callCount(), 0)
+})
+
+test('source-checked PDFs label the intro excerpt and relative capo numbering in both languages', async t => {
+  const labels = recordPageLabels(t)
+  const source = { title: 'Practice', author: 'Shin Izumi', excerptEndSeconds: 19.5, capoFret: 3 }
+  const measures = [{ number: 1, startSeconds: 1, timeSignature: '4/4', steps: [
+    { beat: 1, technique: 'arpeggio', notes: [{ string: 1, fret: '10', tied: true }] },
+  ] }]
+
+  for (const [language, heading] of [
+    ['ko', '4/4 · 원본 대조 · 도입부 발췌 · 카포 3프렛 (프렛 번호는 카포 기준)'],
+    ['en', '4/4 · Source-checked intro excerpt · Capo at fret 3 (fret numbers relative to capo)'],
+  ]) {
+    labels.length = 0
+    await createGuitarStudyPdf({ source, measures, language, status: 'curated' })
+    assert.ok(labels.includes(heading))
+    assert.ok(labels.includes('(10)'))
+    assert.ok(labels.includes('arp.'))
+  }
 })
