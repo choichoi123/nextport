@@ -199,13 +199,15 @@ export default function GuitarStudyPage() {
   const { progress, source, status, error, measures } = study
   const excerpt = status === 'curated' && Number.isFinite(source.excerptEndSeconds)
   const capoFret = status === 'curated' ? source.capoFret : null
+  const scoreEnd = status === 'curated' ? source.excerptEndSeconds ?? source.barLoopEndSeconds : undefined
   const message = excerpt ? text.curatedExcerpt : status && text[status]
   const progressLabel = progress && (progress.stage ? text[progress.stage] : text.segmentStep(progress.done, progress.total))
 
   function watchMeasure(seconds) {
-    const start = Math.max(0, excerpt ? seconds : Math.floor(seconds))
-    const end = excerpt ? measures.find(measure => measure.startSeconds > start
-      && measure.startSeconds < source.excerptEndSeconds)?.startSeconds ?? source.excerptEndSeconds : undefined
+    const hasBarLoop = Number.isFinite(scoreEnd)
+    const start = Math.max(0, hasBarLoop ? seconds : Math.floor(seconds))
+    const end = hasBarLoop ? measures.find(measure => measure.startSeconds > start
+      && measure.startSeconds < scoreEnd)?.startSeconds ?? scoreEnd : undefined
     setPlayer(previous => ({ start, end, count: (previous?.count || 0) + 1, fromScore: true }))
   }
 

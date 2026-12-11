@@ -9,6 +9,10 @@ const FINGERS = {
 }
 const TECHNIQUES = {
   arpeggio: ['아르페지오', 'Arpeggio'],
+  'strum-down': ['다운 스트로크', 'Downstroke'],
+  'strum-up': ['업 스트로크', 'Upstroke'],
+  'tap-harmonic': ['탭 하모닉스', 'Tapped harmonic'],
+  staccato: ['스타카토', 'Staccato'],
   'hammer-on': ['해머온', 'Hammer-on'], 'pull-off': ['풀오프', 'Pull-off'],
   'slide-start': ['슬라이드 시작', 'Start slide'], 'slide-end': ['슬라이드 도착', 'End slide'],
   'slide-out-down': ['낮은 프렛 쪽으로 미끄러져 떼기', 'Slide down and release'],
@@ -26,15 +30,18 @@ function describeFret(note, en) {
   const { string, fret, finger, fingerSource } = note
   const stringName = en ? 'String ' + string : string + '번 줄'
   if (fret === 'x') return stringName + (en ? ' muted' : ' 뮤트')
-  if (fret === '0') return stringName + (en ? ' open' : ' 개방현')
   if (fret.startsWith('<')) {
     return stringName + (en ? ' harmonic at fret ' + fret.slice(1, -1) : ' ' + fret.slice(1, -1) + '프렛 하모닉스')
   }
-  const position = stringName + (en ? ', fret ' + fret : ' ' + fret + '프렛')
-  if (!FINGERS[finger]) return position
+  const tapped = /^(\d+)<(\d+)>$/.exec(fret)
+  const positionFret = tapped?.[1] ?? fret
+  const position = stringName + (positionFret === '0' ? (en ? ' open' : ' 개방현')
+    : en ? ', fret ' + positionFret : ' ' + positionFret + '프렛')
+  const harmonic = tapped ? (en ? ' · tap at fret ' + tapped[2] : ' · ' + tapped[2] + '프렛 탭') : ''
+  if (!FINGERS[finger]) return position + harmonic
   const fingerName = FINGERS[finger][en ? 1 : 0]
   const provenance = fingerSource === 'printed' ? (en ? 'in score' : '원본') : (en ? 'suggested' : '추천')
-  return position + ' (' + fingerName + ' · ' + provenance + ')'
+  return position + ' (' + fingerName + ' · ' + provenance + ')' + harmonic
 }
 
 function barLabel(measure, en) {

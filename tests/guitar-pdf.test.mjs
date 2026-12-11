@@ -86,3 +86,16 @@ test('source-checked PDFs label the intro excerpt and relative capo numbering in
     assert.ok(labels.includes('arp.'))
   }
 })
+
+test('the full Shin Izumi PDF preserves every bar and renders the ending and tab techniques', async t => {
+  const labels = recordPageLabels(t)
+  const { measures, ...source } = getCuratedGuitarScore('i4TNs-BjiYE')
+  const pages = paginateGuitarPdf(measures)
+  assert.ok(pages.length > 1)
+  assert.deepEqual([...new Set(pages.flatMap(page => page.flatMap(row => row.sections.map(part => part.measure))))], measures)
+  await createGuitarStudyPdf({ source, measures, language: 'ko', status: 'curated' })
+  assert.ok(labels.includes('4/4 · 원본 대조 악보 · 카포 3프렛 (프렛 번호는 카포 기준)'))
+  assert.ok(labels.includes('마디 53'))
+  for (const symbol of ['0<12>', '1<13>', 'TH', '↑', '↓']) assert.ok(labels.includes(symbol))
+  assert.ok(!labels.some(label => label.includes('도입부 발췌')))
+})

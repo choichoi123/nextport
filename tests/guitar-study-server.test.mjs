@@ -34,7 +34,7 @@ test('the approved arrangement opens with its credits and no external API calls'
   assert.equal(calls, 0)
 })
 
-test('approved excerpt source supplies its practice end and capo without requesting a full scan', async () => {
+test('the full approved Shin Izumi score supplies its practice end and capo without an upstream scan', async () => {
   const videoId = 'i4TNs-BjiYE'
   const input = 'https://youtu.be/' + videoId
   const score = getCuratedGuitarScore(videoId)
@@ -43,8 +43,9 @@ test('approved excerpt source supplies its practice end and capo without request
   assert.equal(source.mode, 'curated')
   assert.equal(source.license, 'permission')
   assert.equal(source.segmentCount, 0)
-  assert.ok(Number.isFinite(source.excerptEndSeconds))
-  assert.equal(source.excerptEndSeconds, score.excerptEndSeconds)
+  assert.ok(Number.isFinite(source.barLoopEndSeconds))
+  assert.equal(source.barLoopEndSeconds, score.barLoopEndSeconds)
+  assert.equal(source.excerptEndSeconds, undefined)
   assert.equal(source.capoFret, 3)
   await assert.rejects(service.analyze(input, 0), matchesError(409, 'score_available'))
 })

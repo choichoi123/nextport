@@ -178,31 +178,42 @@ test('the source-checked score preserves bar order, chord positions, and suggest
   assert.deepEqual(tenth[8].notes.map(n => [n.string, n.fret]), [[1,'9'], [4,'9']])
 })
 
-test('Shin Izumi intro keeps the original TAB positions, rests, and held notes', () => {
+test('Shin Izumi score keeps all 53 bars, their cues, repeats, and ending in source order', () => {
   const score = getCuratedGuitarScore('i4TNs-BjiYE')
   assert.equal(score.capoFret, 3)
   assert.equal(score.author, 'Shin Izumi')
-  assert.deepEqual(score.measures.map(bar => bar.number), [1, 2, 3, 4, 5, 6, 7, 8])
-  assert.equal(groupGuitarMeasures(score.measures).length, 8)
-  assert.ok(score.measures.at(-1).startSeconds < score.excerptEndSeconds)
-  assert.ok(score.excerptEndSeconds < score.durationSeconds)
+  assert.deepEqual(score.measures.map(bar => bar.number), Array.from({ length: 53 }, (_, index) => index + 1))
+  assert.ok(score.measures.at(-1).startSeconds < score.barLoopEndSeconds)
+  assert.ok(score.barLoopEndSeconds <= score.durationSeconds)
+  assert.equal(score.excerptEndSeconds, undefined)
+  const groups = groupGuitarMeasures(score.measures)
+  assert.ok(groups.some(group => [17, 21].every(number => group.some(bar => bar.number === number))))
   const [first, second, , , fifth, sixth, , eighth] = score.measures
   assert.deepEqual(first.steps[0].notes.map(({ string, fret }) => [string, fret]), [[1, '3'], [2, '1'], [3, '2'], [6, '1']])
   assert.equal(first.steps[1].rest, true)
   assert.ok(second.steps[0].notes.every(note => note.tied))
+  assert.deepEqual(second.steps.filter(step => step.beat === 3).slice(0, 3).map(step => step.notes[0].string), [3, 3, 3])
   assert.deepEqual(fifth.steps[0].notes.map(({ string, fret }) => [string, fret]), [[2, '1'], [3, '2'], [4, '3'], [6, '1']])
   assert.equal(fifth.steps.at(-1).notes[0].fret, sixth.steps[0].notes[0].fret)
   assert.deepEqual(sixth.steps[0].notes.map(note => Boolean(note.tied)), [true, false])
   assert.deepEqual(eighth.steps[0].notes.map(note => note.string), [2, 3, 4, 6])
+  const harmonics = score.measures[36].steps.find(step => step.technique === 'tap-harmonic')
+  assert.deepEqual(harmonics.notes.map(note => note.fret), ['0<12>', '0<12>', '1<13>', '0<12>', '2<14>', '0<12>'])
+  const ending = score.measures.at(-1).steps
+  assert.deepEqual(ending.slice(0, 2).map(step => step.technique), ['strum-down', 'strum-up'])
+  assert.ok(ending.at(-1).notes.every(note => note.tied))
   for (const [index, bar] of score.measures.entries()) {
     assert.ok(!index || score.measures[index - 1].startSeconds < bar.startSeconds)
     let ticks = 0
     for (const step of bar.steps) {
       assert.equal(step.onsetTicks, ticks)
+      assert.equal(step.beat, Math.floor(ticks / 96) + 1)
       ticks += step.durationTicks
       assert.equal(new Set(step.notes.map(note => note.string)).size, step.notes.length)
       for (const note of step.notes) {
-        if (note.fret === '0' || note.fret === 'x') assert.equal(note.finger, undefined)
+        assert.ok(note.string >= 1 && note.string <= 6)
+        assert.match(note.fret, /^(?:x|\d+(?:<\d+>)?|<\d+>)$/)
+        if (/^(?:0(?:<\d+>)?|x|<\d+>)$/.test(note.fret)) assert.equal(note.finger, undefined)
         else assert.equal(note.fingerSource, 'suggested')
       }
     }
