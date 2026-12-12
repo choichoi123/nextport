@@ -77,6 +77,8 @@ Next 16의 빌드는 lint를 자동 실행하지 않으므로 별도로 검사�
 
 **원본에서 이 마디 보기**를 누르면 A에 시작 시각이 채워집니다. 영상을 보며 B를 지정한 뒤 **구간 반복 재생**을 누르세요. 직접 입력하는 시각은 초 또는 분:초 단위이며 영상에서 현재 재생 위치를 가져올 수도 있습니다. 이 기능은 곡 전체에서 사용할 수 있습니다.
 
+재사용이 확인된 영상에서는 **악보 비교**를 열어 A·B로 0.5~5초 구간을 지정할 수 있습니다. 원본과 같은 시각에서 시작하는 영상 파일 1개 또는 선택 구간의 TAB 이미지 1~4장을 재생 순서대로 고릅니다. 두 모델이 같은 이미지를 읽고, 서로 다른 줄·프렛과 한쪽에만 나온 음을 표시합니다. 원본에서 확인한 뒤 연습할 초안을 고르고 PDF로 저장할 수 있습니다.
+
 Solacoustic 편곡은 원본 영상과 대조한 22마디 TAB을 키 없이 엽니다. 첫 마디부터 마지막 겹세로줄까지 원래 마디 번호로 연습할 수 있습니다. 왼손 운지는 연습용 추천이며 원본 영상과 편곡자의 악보 링크를 함께 제공합니다. [Solacoustic 원본 연주](https://www.youtube.com/watch?v=tIl3YVEWF4c)
 
 새 영상의 전체 TAB 판독은 서버에서 재사용 근거와 영상 길이를 확인한 뒤 진행합니다. 지원 길이는 15분까지입니다. 자동 판독 결과는 연습용 초안이므로 원본에서 줄과 프렛, 마지막 마디를 확인하세요. 진행률은 처리한 영상 구간의 비율입니다.
@@ -87,6 +89,7 @@ Solacoustic 편곡은 원본 영상과 대조한 22마디 TAB을 키 없이 엽�
 | --- | --- |
 | `YOUTUBE_DATA_API_KEY` | 공개 여부·라이선스·재생 시간 확인. Google Cloud에서 YouTube Data API v3를 사용 설정하고 이 API로 키를 제한합니다. |
 | `GEMINI_API_KEY` | Google AI Studio에서 발급한 키로 영상에 표시된 TAB을 판독합니다. |
+| `OPENAI_API_KEY` | 선택한 5초 이내 구간의 TAB을 GPT-6.2 Sol `max`로 판독합니다. |
 | `GUITAR_STUDY_AUTHORIZED_VIDEO_IDS` | 권리자로부터 전체 악보를 재사용할 수 있다는 허락을 별도로 확인한 영상 ID 목록입니다. |
 
 키를 비워 두어도 수록곡과 원본 영상의 구간 반복을 이용할 수 있습니다. [Google AI Studio](https://aistudio.google.com/apikey) · [YouTube Data API v3](https://console.cloud.google.com/apis/library/youtube.googleapis.com)

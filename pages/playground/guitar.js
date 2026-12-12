@@ -13,6 +13,7 @@ const copy = {
     description: 'YouTube 연주 영상의 TAB을 한 마디씩 펼쳐 보고 왼손 운지를 연습하세요.',
     label: 'YouTube 영상 주소', placeholder: '연습할 영상의 링크를 붙여 넣으세요',
     submit: '악보 열기', working: '불러오는 중', cancel: '취소', ready: '영상 판독 완료',
+    scanFull: 'Gemini로 전체 악보 판독', scanCancelled: '전체 판독을 중지했습니다.',
     curatedReady: (count, excerpt) => (excerpt ? '원본 대조 발췌 악보' : '원본 대조 악보') + ' · ' + count + '마디',
     sourceStep: '영상 출처 확인 중',
     segmentStep: (done, total) => '악보 판독 중 · ' + done + '/' + total + '구간 완료',
@@ -44,6 +45,7 @@ const copy = {
     description: 'Practice fretting one measure at a time with tablature from a YouTube performance.',
     label: 'YouTube video URL', placeholder: 'Paste the video link you want to practice',
     submit: 'Open TAB', working: 'Loading', cancel: 'Cancel', ready: 'Video scan complete',
+    scanFull: 'Read full TAB with Gemini', scanCancelled: 'Full-video reading was stopped.',
     curatedReady: (count, excerpt) => (excerpt ? 'Source-checked TAB excerpt' : 'Source-checked TAB') + ' · ' + count + ' bars',
     sourceStep: 'Checking the video source',
     segmentStep: (done, total) => 'Reading TAB · ' + done + '/' + total + ' sections complete',
@@ -92,8 +94,7 @@ function readingStatus(measures, uncertain) {
   return uncertain || partial ? 'partial' : 'complete'
 }
 
-function VideoSource({ source, player, setPlayer, text, excerpt }) {
-  const language = useRouter().locale === 'en' ? 'en' : 'ko'
+function VideoSource({ source, player, setPlayer, text, excerpt, language }) {
   const start = player?.start ?? 0
   const url = 'https://www.youtube.com/watch?v=' + source.videoId
   const videoRef = useRef(null)
@@ -115,7 +116,8 @@ function VideoSource({ source, player, setPlayer, text, excerpt }) {
       </div>
       {player && <div ref={videoRef}><GuitarVideoPractice key={source.videoId + '-' + player.count}
         videoId={source.videoId} title={source.title || text.source} start={start} end={player.end}
-        duration={source.durationSeconds} language={language} /></div>}
+        duration={source.durationSeconds} language={language}
+        comparisonSource={['permission', 'cc-by'].includes(source.license) && source.durationSeconds > 0 ? source : null} /></div>}
       <div className={styles.references}>
         <a href={url + (start >= 1 ? '&t=' + Math.floor(start) + 's' : '')} target="_blank" rel="noreferrer">{text.original} ↗</a>
         {source.sheetUrl && <a href={source.sheetUrl} target="_blank" rel="noreferrer">{text.publisher} ↗</a>}
@@ -159,37 +161,51 @@ export default function GuitarStudyPage() {
     pending.current = controller
     const url = 'https://www.youtube.com/watch?v=' + id
     let source = { videoId: id }
-    let measures = []
-    let failureStage = 'source_unavailable'
     setStudy({ ...blank, progress: { percent: 0, stage: 'sourceStep' } })
     try {
       source = await requestStudy('source', { url }, controller.signal)
       if (controller.signal.aborted) return
-      failureStage = 'analysis_failed'
       if (source.mode === 'curated') {
         const score = getCuratedGuitarScore(source.videoId)
         if (!score?.measures?.length) throw Object.assign(new Error('Missing curated score'), { code: 'analysis_unavailable' })
         setStudy({ ...blank, source, measures: score.measures, status: 'curated' })
       } else if (sourceModes.includes(source.mode)) {
         setStudy({ ...blank, source, status: source.mode })
+      } else if (source.mode === 'analyze' && Number.isInteger(source.segmentCount) && source.segmentCount > 0) {
+        setStudy({ ...blank, source })
       } else {
-        if (source.mode !== 'analyze' || !Number.isInteger(source.segmentCount) || source.segmentCount < 1) {
-          throw Object.assign(new Error('Invalid analysis plan'), { code: 'analysis_failed' })
-        }
-        const total = source.segmentCount
-        let uncertain = false
-        for (let segment = 0; segment < total; segment++) {
-          setStudy({ ...blank, source, progress: { percent: 20 + Math.floor(80 * segment / total), done: segment, total } })
-          const result = await requestStudy('analyze', { url, segment }, controller.signal)
-          if (controller.signal.aborted) return
-          measures = mergeGuitarScanMeasures(measures, result.measures)
-          uncertain ||= result.status === 'partial' || result.status === 'unreadable'
-        }
-        setStudy({ ...blank, source, measures, status: readingStatus(measures, uncertain) })
+        throw Object.assign(new Error('Invalid analysis plan'), { code: 'analysis_failed' })
       }
     } catch (error) {
       if (controller.signal.aborted) return
-      const code = errorKeys.includes(error.code) ? error.code : error instanceof TypeError ? 'network' : failureStage
+      const code = errorKeys.includes(error.code) ? error.code : error instanceof TypeError ? 'network' : 'source_unavailable'
+      setStudy({ ...blank, source, error: code })
+    } finally {
+      if (pending.current === controller) pending.current = null
+    }
+  }
+
+  async function scanFull() {
+    const source = study.source
+    if (pending.current || source?.mode !== 'analyze') return
+    const controller = new AbortController()
+    pending.current = controller
+    const url = 'https://www.youtube.com/watch?v=' + source.videoId
+    let measures = []
+    let uncertain = false
+    const total = source.segmentCount
+    try {
+      for (let segment = 0; segment < total; segment++) {
+        setStudy({ ...blank, source, progress: { percent: Math.floor(100 * segment / total), done: segment, total } })
+        const result = await requestStudy('analyze', { url, segment }, controller.signal)
+        if (controller.signal.aborted) return
+        measures = mergeGuitarScanMeasures(measures, result.measures)
+        uncertain ||= result.status === 'partial' || result.status === 'unreadable'
+      }
+      setStudy({ ...blank, source, measures, status: readingStatus(measures, uncertain) })
+    } catch (error) {
+      if (controller.signal.aborted) return
+      const code = errorKeys.includes(error.code) ? error.code : error instanceof TypeError ? 'network' : 'analysis_failed'
       setStudy({ ...blank, source, measures, status: measures.length ? 'interrupted' : '', error: code })
     } finally {
       if (pending.current === controller) pending.current = null
@@ -202,6 +218,17 @@ export default function GuitarStudyPage() {
   const scoreEnd = status === 'curated' ? source.excerptEndSeconds ?? source.barLoopEndSeconds : undefined
   const message = excerpt ? text.curatedExcerpt : status && text[status]
   const progressLabel = progress && (progress.stage ? text[progress.stage] : text.segmentStep(progress.done, progress.total))
+
+  function cancelMainRequest() {
+    if (progress?.stage) {
+      reset()
+      inputRef.current?.focus()
+      return
+    }
+    pending.current?.abort()
+    pending.current = null
+    setStudy(current => ({ ...current, progress: null, status: 'scanCancelled' }))
+  }
 
   function watchMeasure(seconds) {
     const hasBarLoop = Number.isFinite(scoreEnd)
@@ -234,12 +261,12 @@ export default function GuitarStudyPage() {
             <div className={styles.progressTop}>
               <span role="status">{progressLabel}</span>
               <b>{progress.percent}%</b>
-              <button type="button" onClick={() => { reset(); inputRef.current?.focus() }}>{text.cancel}</button>
+              <button type="button" onClick={cancelMainRequest}>{text.cancel}</button>
             </div>
             <progress aria-label={progressLabel} max="100" value={progress.percent} />
           </div>}
         </section>
-        {source && !progress && <div className={styles.results}>
+        {source && <div className={styles.results}>
           {measures.length > 0 && status !== 'interrupted' && <small className={styles.ready}>
             {status === 'curated' ? text.curatedReady(measures.length, excerpt) : text.ready + ' · 100%'}
           </small>}
@@ -248,7 +275,10 @@ export default function GuitarStudyPage() {
             <GuitarPdfDownload key={source.videoId + '-' + language} source={source} measures={measures} status={status} language={language} />
             <GuitarScore key={source.videoId} measures={measures} language={language} onSeek={watchMeasure} />
           </>}
-          <VideoSource source={source} player={player} setPlayer={setPlayer} text={text} excerpt={excerpt} />
+          <VideoSource source={source} player={player} setPlayer={setPlayer} text={text} excerpt={excerpt} language={language} />
+          {source.mode === 'analyze' && !progress && !measures.length && <div>
+            <button type="button" className={styles.sourceButton} onClick={scanFull}>{text.scanFull}</button>
+          </div>}
         </div>}
       </div>
     </PlaygroundShell>

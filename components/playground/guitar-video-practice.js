@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
+import GuitarTabComparison from '@/components/playground/guitar-tab-comparison'
 import { createVideoLoop, formatVideoTime, videoLoopRange } from '@/lib/guitar-video-loop.mjs'
 import styles from '@/styles/guitar-video-practice.module.css'
 
@@ -6,6 +7,7 @@ const copy = {
   ko: {
     heading: '원본 구간 반복', start: 'A · 시작', end: 'B · 끝', mark: '현재 시각', markStart: '현재 시각을 시작으로', markEnd: '현재 시각을 끝으로',
     repeat: '구간 반복 재생', stop: '반복 중지', loading: '플레이어 연결 중…', active: '반복 중',
+    compare: '악보 비교', closeCompare: '비교 접기',
     range: '시작과 끝을 초 또는 분:초로 입력하세요. 구간은 0.5초 이상이어야 합니다.',
     pastEnd: '끝 시각이 영상 길이를 넘습니다.', apiError: '이 환경에서는 구간 반복을 연결할 수 없습니다.',
     videoError: '원본을 YouTube에서 열어 주세요.', blocked: '영상 안의 재생 버튼을 눌러 시작하세요.',
@@ -13,6 +15,7 @@ const copy = {
   en: {
     heading: 'Loop the original', start: 'A · Start', end: 'B · End', mark: 'Use current', markStart: 'Set start to current time', markEnd: 'Set end to current time',
     repeat: 'Play loop', stop: 'Stop loop', loading: 'Connecting to player…', active: 'Looping',
+    compare: 'Compare TABs', closeCompare: 'Hide comparison',
     range: 'Enter seconds or m:ss. Choose a section of at least 0.5 seconds.',
     pastEnd: 'The end time exceeds the video length.', apiError: 'Loop controls could not connect to the player.',
     videoError: 'Open the original on YouTube.', blocked: 'Press play inside the video to start.',
@@ -52,7 +55,7 @@ function getPlayerApi() {
   return apiPending
 }
 
-export default function GuitarVideoPractice({ videoId, title, start = 0, end, duration, language }) {
+export default function GuitarVideoPractice({ videoId, title, start = 0, end, duration, language, comparisonSource }) {
   const text = copy[language] || copy.ko
   const container = useRef(null)
   const player = useRef(null)
@@ -62,6 +65,9 @@ export default function GuitarVideoPractice({ videoId, title, start = 0, end, du
   const [endText, setEndText] = useState(() => Number.isFinite(end) ? formatVideoTime(end) : '')
   const [notice, setNotice] = useState('')
   const [loop, setLoop] = useState(null)
+  const [comparisonOpen, setComparisonOpen] = useState(false)
+  const [rangeRevision, setRangeRevision] = useState(0)
+  const comparisonId = useId()
 
   useEffect(() => {
     const holder = container.current
@@ -130,6 +136,7 @@ export default function GuitarVideoPractice({ videoId, title, start = 0, end, du
     setLoop(null)
     setNotice('')
     setValue(value)
+    setRangeRevision(revision => revision + 1)
   }
   function mark(setValue) {
     const time = player.current?.getCurrentTime()
@@ -172,10 +179,15 @@ export default function GuitarVideoPractice({ videoId, title, start = 0, end, du
                 <button type="button" disabled={status !== 'ready'} aria-label={text.markEnd} onClick={() => mark(setEndText)}>{text.mark}</button></div>
             </div>
             <button type="submit" disabled={status !== 'ready'} className={styles.repeat}>{loop ? text.stop : text.repeat}</button>
+            {comparisonSource && <button type="button" className={styles.compare} aria-expanded={comparisonOpen}
+              aria-controls={comparisonOpen ? comparisonId : undefined}
+              onClick={() => setComparisonOpen(open => !open)}>{comparisonOpen ? text.closeCompare : text.compare}</button>}
           </div>
         </fieldset>
         <p role="status">{status !== 'ready' ? text[status] : notice ? text[notice] : loop ? text.active + ' · ' + formatVideoTime(loop.start) + ' – ' + formatVideoTime(loop.end) : ''}</p>
       </form>
+      {comparisonOpen && comparisonSource && <GuitarTabComparison id={comparisonId} source={comparisonSource}
+        startText={startText} endText={endText} rangeRevision={rangeRevision} language={language} />}
     </div>
   )
 }

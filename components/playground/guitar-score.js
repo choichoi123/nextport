@@ -45,13 +45,16 @@ function describeFret(note, en) {
 }
 
 function barLabel(measure, en) {
-  const label = en ? 'Bar ' + measure.number : measure.number + '마디'
+  const label = measure.numberPrinted === false
+    ? (en ? 'Clip bar ' + measure.number : '구간 내 ' + measure.number + '마디')
+    : (en ? 'Bar ' + measure.number : measure.number + '마디')
   return label + (measure.partial ? en ? ' · excerpt' : ' · 일부' : '')
 }
 
 function occurrenceLabel(measure, en) {
   const seconds = measure.startSeconds
-  const time = Number.isFinite(seconds) ? ' · ' + Math.floor(seconds / 60) + ':' + String(Math.floor(seconds % 60)).padStart(2, '0') : ''
+  const time = !measure.cueApproximate && Number.isFinite(seconds)
+    ? ' · ' + Math.floor(seconds / 60) + ':' + String(Math.floor(seconds % 60)).padStart(2, '0') : ''
   return barLabel(measure, en) + time
 }
 
@@ -137,7 +140,7 @@ export default function GuitarScore({ measures, language = 'ko', onSeek }) {
             {group.map((bar, i) => <option key={i} value={i}>{occurrenceLabel(bar, en)}</option>)}
           </select>
         </label>}
-        {onSeek && Number.isFinite(measure.startSeconds) && (
+        {onSeek && !measure.cueApproximate && Number.isFinite(measure.startSeconds) && (
           <button type="button" className={styles.watch} onClick={() => onSeek(measure.startSeconds)}>
             {en ? 'Watch this bar' : '원본에서 이 마디 보기'} <span aria-hidden="true">↗</span>
           </button>
