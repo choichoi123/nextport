@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { BASEBALL_GROWTH_RULES, getBaseballGrowthProfile, createBaseballGrowthSnapshot,
   validateBaseballGrowthSnapshot, judgeBaseballGrowthSwing, judgeBaseballGrowthTake } from '../lib/playground-baseball-growth.mjs'
-import { compareBaseballGrowthPreview } from '../lib/playground-baseball-growth-preview.mjs'
+import { BASEBALL_PRACTICE_ASSIST_PROFILE, compareBaseballGrowthPreview, judgeBaseballPracticeSwing } from '../lib/playground-baseball-growth-preview.mjs'
 import { BASEBALL_RULES, BASEBALL_PITCH_TYPES, createBaseballPitch, getBaseballPitchSpeed,
   judgeBaseballSwing, judgeBaseballTake, sampleBaseballBat, sampleBaseballPlatePassage,
   sampleBaseballBattedBall } from '../lib/playground-baseball.mjs'
@@ -20,6 +20,24 @@ function fixture(type='four-seam',pitcherHandedness='right',handedness='right',e
     target:{x:aim.x-axis.y*separation,y:aim.y+axis.x*separation}})
   return {pitch,input:{swingAtMs:sampleBaseballPlatePassage(pitch).timeMs-elapsed,aim,handedness}}
 }
+
+test('10구 타격 보조는 좌우타에서 육성의 최대 미트와 일치하고 기존 스윙 시간을 유지한다', () => {
+  const contactOnly = snapshot(100, 40)
+  assert.equal(BASEBALL_PRACTICE_ASSIST_PROFILE.contactRadiusM, contactOnly.contactRadiusM)
+  assert.equal(BASEBALL_PRACTICE_ASSIST_PROFILE.powerMultiplier, 1)
+  for (const hand of ['left', 'right']) {
+    for (const [elapsed, separation, rescued] of [[110, 0, false], [110, .079, true], [110, .081761, false], [210.001, .079, false]]) {
+      const { pitch, input } = fixture('four-seam', hand, hand, elapsed, separation)
+      const baseline = judgeBaseballSwing(pitch, input)
+      const off = judgeBaseballPracticeSwing(pitch, input, false)
+      const on = judgeBaseballPracticeSwing(pitch, input, true)
+      assert.deepEqual(off, { result: baseline, assisted: false, physicalGapM: baseline.barrelGapM })
+      assert.deepEqual(on.result, judgeBaseballGrowthSwing(pitch, input, contactOnly))
+      assert.equal(on.assisted, rescued)
+      assert.equal(on.physicalGapM, baseline.barrelGapM)
+    }
+  }
+})
 
 test('실제v2 성장 정책은 초기40·최대미트12%·파워5%와 소유 스냅샷을 명시한다',()=>{
   assert.equal(BASEBALL_GROWTH_RULES.id,'baseball-career-growth-v2')

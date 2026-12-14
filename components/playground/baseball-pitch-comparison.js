@@ -52,7 +52,7 @@ export default function BaseballPitchComparison({ baseSpeedKmh, pitcherHandednes
     y:view==='side' ? 112-point.y/maximumY*86 : 66-point.x/maximumX*43,
   })
   const ordered = [...pitches].sort((a,b)=>Number(a.type===selectedType)-Number(b.type===selectedType))
-  return <details className={styles.comparison} open data-baseball-comparison="true" data-comparison-handedness={referenceHand}>
+  return <details className={styles.comparison} data-baseball-comparison="true" data-comparison-handedness={referenceHand}>
     <summary>{text.title}<span>{text[referenceHand]}</span></summary>
     <div className={styles.content}>
       <p>{text.note}</p>

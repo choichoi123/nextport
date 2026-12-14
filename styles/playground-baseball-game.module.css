@@ -11,6 +11,8 @@
 .heading a { min-height:44px; display:inline-flex; align-items:center; }
 .layout { display:grid; grid-template-columns:minmax(0,1fr) 300px; gap:22px; align-items:start; }
 .fieldColumn { min-width:0; }
+.setupPanel { grid-column:2; grid-row:1; }
+.layout[data-setup=true] .fieldColumn { grid-column:1; grid-row:1; }
 .hud { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:13px 17px; background:#173d32; color:#f5f1df; border-radius:12px 12px 0 0; }
 .player { display:flex; align-items:center; gap:10px; min-width:0; }
 .player>span { border:1px solid #ffffff55; border-radius:8px; width:46px; height:46px; flex:0 0 46px; display:grid; place-items:center; font-size:20px; font-weight:700; font-variant-numeric:lining-nums tabular-nums; text-shadow:0 1px 2px #0008; }
@@ -21,10 +23,14 @@
 .readings strong { display:block; font-size:23px; font-weight:500; line-height:1.25; }
 .readings em { font-size:10px; font-style:normal; margin-left:3px; opacity:.65; }
 .field { background:#15382e; width:100%; height:clamp(360px,57vh,680px); min-height:0; }
-.viewOptions { display:flex; align-items:center; justify-content:space-between; gap:12px; min-height:44px; padding:0 12px; background:#173d32; color:#e9e2bd; border-top:1px solid #c9d6bc33; font-size:11px; }
-.focusToggle { display:none; align-items:center; justify-content:center; gap:10px; min-height:44px; padding:6px 10px; border:0; background:transparent; color:inherit; font-size:11px!important; }
-.focusToggle strong { min-width:33px; padding:4px 5px; border:1px solid #c9d6bc66; border-radius:4px; font-size:10px; }
+.viewOptions { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:0 8px; min-height:44px; padding:2px 12px; background:#173d32; color:#e9e2bd; border-top:1px solid #c9d6bc33; font-size:11px; }
+.viewOptionButtons { display:flex; flex-wrap:wrap; gap:0 4px; margin-left:auto; }
+.focusToggle,.assistToggle { display:inline-flex; align-items:center; justify-content:center; gap:6px; min-height:44px; padding:6px 8px; border:0; background:transparent; color:inherit; font-size:11px!important; }
+.focusToggle { display:none; }
+.focusToggle strong,.assistToggle strong { min-width:31px; padding:4px; border:1px solid #c9d6bc66; border-radius:4px; font-size:10px; }
 .focusToggle[aria-pressed=true] strong { background:#e5d8a5; color:#173d32; }
+.assistToggle[aria-pressed=true] strong { background:#a3e0b5; color:#173d32; }
+.assistNote { padding:5px 12px 8px; background:#173d32; color:#d5ebd8; font-size:12px; line-height:1.5; }
 /* Wide monitors need enough vertical camera space for both mound and batter box. */
 @media(min-width:761px) { .field { height:auto; min-height:clamp(360px,57vh,680px); aspect-ratio:2.8 / 1; } }
 .status { display:flex; align-items:center; gap:15px; min-height:52px; padding:10px 17px; border-radius:0 0 12px 12px; background:#173d32; color:#e9e2bd; font-size:12px; }
@@ -32,7 +38,17 @@
 .status strong { font-size:18px; font-variant-numeric:tabular-nums lining-nums; }
 .status strong small { margin-left:3px; font-size:10px; }
 .status button { min-height:34px; padding:6px 12px; background:none; color:#e9e2bd; border:1px solid #c9d6bc55; border-radius:6px; }
-.fieldActionBar { display:none; }
+.fieldActionBar {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(160px,230px) minmax(0,1fr);
+  align-items:center;
+  gap:12px;
+  min-height:72px;
+  padding:9px 14px;
+  border-block:1px solid #c9d6bc33;
+  background:#173d32;
+  color:#f5f1df;
+}
 .fieldActionCopy { min-width:0; }
 .fieldActionCopy strong,.fieldActionCopy span { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .fieldActionCopy strong { font-size:12px; font-weight:600; line-height:1.5; }
@@ -57,6 +73,13 @@
 .primary,.secondary { display:flex; align-items:center; justify-content:space-between; gap:12px; width:100%; min-height:46px; border-radius:6px; padding:12px 14px; font-size:13px!important; font-weight:600!important; margin-top:10px; }
 .game .primary { border:1px solid #254e3f; color:#fffdf0; background:#254e3f; }
 .game .secondary { border:1px solid var(--line,#d8dfd4); color:var(--ink,#193d32); background:transparent; justify-content:center; }
+.game .fieldActionBar button { min-height:52px; margin:0; touch-action:manipulation; }
+.game .fieldActionBar .primary { background:#e5d8a5; color:#193d32; border-color:#e5d8a5; }
+.game .fieldActionBar .secondary { color:#f5f1df; border-color:#c9d6bc88; }
+.game .fieldActionBar button:focus-visible { outline-color:#fff2bf; }
+.setupPanel h2 { margin-bottom:10px!important; }
+.quickPreset { margin:0 0 14px!important; font-size:13px; color:var(--muted,#687b70); }
+.setupOptions { margin-top:18px; }
 .hint,.sessionNote { font-size:10px; line-height:1.8; color:var(--muted,#687b70); margin:9px 0 0!important; }
 .pitchSelection { display:flex; align-items:center; justify-content:space-between; gap:10px; margin:0 0 15px!important; font-size:11px; line-height:1.6; color:var(--muted,#687b70); }
 .pitchSelection strong { flex-shrink:0; color:var(--ink,#193d32); font-weight:600; }
@@ -87,13 +110,11 @@
   .game { overflow-anchor:none; }
   .layout { min-height:var(--baseball-mobile-flow-floor,0px); }
   .comparisonSlot[data-inactive=true] { display:block; visibility:hidden; pointer-events:none; }
-  /* In-flow controls stay adjacent to the field without covering its hit area. */
-  .fieldActionBar { display:flex; align-items:center; justify-content:space-between; gap:12px; min-height:68px; padding:8px 11px; background:#173d32; color:#e9e2bd; border-top:1px solid #c9d6bc33; }
-  .fieldActionCopy { flex:1 1 0; }
-  .game .fieldActionBar button { flex:0 0 auto; width:auto; min-width:142px; max-width:62%; min-height:46px; margin:0; padding:9px 12px; gap:8px; line-height:1.25; touch-action:manipulation; }
-  .game .fieldActionBar .primary { background:#e5d8a5; color:#193d32; border-color:#e5d8a5; }
-  .game .fieldActionBar .secondary { color:#f5f1df; border-color:#c9d6bc88; }
-  .panelPrimaryAction { display:none; }
+}
+@media(max-width:760px) {
+  .fieldActionBar { grid-template-columns:minmax(0,1fr); gap:7px; padding:9px 11px; }
+  .fieldActionCopy { display:flex; justify-content:space-between; align-items:center; gap:8px; }
+  .fieldActionCopy span { flex-shrink:0; margin:0; }
 }
 @media(max-width:760px) { .game { padding:14px 12px 24px; } .heading { margin-bottom:12px; gap:10px; } .heading h1 { font-size:24px; } .heading nav { gap:12px; font-size:10px; } .heading nav a:first-child { display:none; } .layout { display:flex; flex-direction:column; gap:17px; } .fieldColumn,.panel { width:100%; } .field { height:clamp(310px,52svh,520px); } .hud { padding:11px; gap:8px; } .player { gap:8px; } .player>span { width:38px; height:38px; flex-basis:38px; font-size:17px; } .player strong { font-size:12px; max-width:110px; } .player small { font-size:9px; } .readings { gap:12px; } .readings strong { font-size:19px; } .readings small { font-size:9px; } .readings em { font-size:8px; } .panel :is(input,select) { font-size:16px; } .panel { padding:20px; } .controls { font-size:11px; } .keyboard { font-size:9px; } .status { padding:8px 11px; } }
 @media(max-width:380px) { .readings { gap:8px; } .player strong { max-width:85px; } .readings strong { font-size:17px; } .player small { max-width:115px; } }

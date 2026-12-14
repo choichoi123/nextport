@@ -33,6 +33,7 @@ const copy = {
     baseballPublic: '플레이 가능',
     baseballPreparing: '배포판 준비 중',
     baseballStart: '오늘부터 타자 시작하기',
+    baseballPractice: '10구 타격 연습',
     baseballStatus: '오늘부터 타자 준비 상태 보기',
     baseballNotice: '육성과 선수 저장·복구는 준비 중입니다. 게임 소개에서 현재 제공 범위를 확인해 주세요.',
     baseballPreviewNotice: 'Preview 전용 검수 기록으로 육성과 저장·복구를 시험합니다. 공개 서비스의 기록과 분리됩니다.',
@@ -65,6 +66,7 @@ const copy = {
     baseballPublic: 'Ready to play',
     baseballPreparing: 'Release in preparation',
     baseballStart: 'Start Batter Journey',
+    baseballPractice: '10-Pitch Batting Practice',
     baseballStatus: 'View Batter Journey status',
     baseballNotice: 'Career play, player saves and recovery are in preparation. Open the game introduction to see what is available.',
     baseballPreviewNotice: 'Try career play, saves and recovery with Preview test records, separate from the public service.',
@@ -140,7 +142,7 @@ export default function Playground({ baseballCareerAvailability = 'preparing' })
               <span className={styles.playgroundStart}>{text.sprintStart}<span aria-hidden="true">↗</span></span>
             </div>
           </Link>
-          <Link href="/playground/baseball/career" prefetch={false} className={styles.playgroundCard} aria-label={baseballAction} aria-describedby="playground-baseball-description" data-playground-baseball-entry data-availability={availability}>
+          <article className={`${styles.playgroundCard} ${styles.baseballCard}`} aria-labelledby="playground-baseball-title">
             <div className={styles.baseballDiagram} aria-hidden="true">
               <Image src="/images/playground/baseball/delivery/20261124/stadium-batting-view-lossless.webp" alt="" fill sizes="(max-width: 760px) 100vw, 560px" loading="eager" className={styles.baseballBackdrop} />
               <span className={styles.baseballDiagramLabel}>BATTING · GROW YOUR GAME</span>
@@ -151,14 +153,22 @@ export default function Playground({ baseballCareerAvailability = 'preparing' })
             <div className={styles.playgroundCardBody}>
               <p className={styles.playgroundCardEyebrow}>02 / BASEBALL CAREER</p>
               <span className={styles.baseballAvailability}>{availabilityLabel}</span>
-              <h3 className={styles.playgroundCardTitle}>{brand.name}</h3>
+              <h3 id="playground-baseball-title" className={styles.playgroundCardTitle}>{brand.name}</h3>
               <p id="playground-baseball-description" className={styles.playgroundCardDescription}>{brand.description}</p>
               <ul className={styles.sprintFeatures}>{text.baseballFeatures.map(feature => <li key={feature}>{feature}</li>)}</ul>
               {(preview || !available) && <p className={styles.baseballNotice}>{preview ? text.baseballPreviewNotice : text.baseballNotice}</p>}
               <span className={styles.playgroundInput}>{text.baseballInput}</span>
-              <span className={styles.playgroundStart}>{baseballAction}<span aria-hidden="true">↗</span></span>
+              <div className={styles.baseballActions}>
+                <Link href="/playground/baseball/career" prefetch={false} className={styles.baseballCareerAction}
+                  aria-label={baseballAction} aria-describedby="playground-baseball-description" data-playground-baseball-entry data-availability={availability}>
+                  {baseballAction}<span aria-hidden="true">↗</span>
+                </Link>
+                <Link href="/playground/baseball" prefetch={false} className={styles.baseballPracticeAction}>
+                  {text.baseballPractice}<span aria-hidden="true">↗</span>
+                </Link>
+              </div>
             </div>
-          </Link>
+          </article>
           <Link href="/playground/frost-signal" prefetch={false} className={styles.playgroundCard} aria-label={text.frostStart}
             aria-describedby="playground-frost-description">
             <div className={styles.frostDiagram} aria-hidden="true">

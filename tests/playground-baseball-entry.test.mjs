@@ -88,19 +88,25 @@ function anchor(html, href) {
   return { attributes: entry[1], text: plain(entry[2]), html: entry[2] }
 }
 
+function baseballCard(html) {
+  const card = html.match(/<article\b[^>]*aria-labelledby="playground-baseball-title"[^>]*>[\s\S]*?<\/article>/u)?.[0]
+  assert.ok(card, '육성과 타격 연습이 같은 야구 카드에 있어야 한다')
+  return card
+}
+
 const expected = {
   ko: {
     name: '오늘부터 타자', sprint: '100m, 너만의 리듬으로', controls: '방향키·Space 조작 연습',
     sprintDescription: '선수를 소개하고 두 발을 번갈아 눌러 100m를 달려보세요.',
     controlsDescription: '방향키와 스페이스바의 반응이 궁금하다면, 작은 연습 화면에서 먼저 손을 풀어보세요.',
-    local: '로컬 체험 가능', preparing: '배포판 준비 중', start: '오늘부터 타자 시작하기', status: '오늘부터 타자 준비 상태 보기',
+    local: '로컬 체험 가능', preparing: '배포판 준비 중', start: '오늘부터 타자 시작하기', status: '오늘부터 타자 준비 상태 보기', battingPractice: '10구 타격 연습',
     schedule: '144경기 시즌', unavailable: '이 화면에서는 아직 육성 플레이와 선수 저장·복구를 제공하지 않습니다.',
   },
   en: {
     name: 'Batter Journey', sprint: '100 metres. Find your rhythm.', controls: 'Arrow keys & Space practice',
     sprintDescription: 'Meet your runner and alternate your feet through 100 metres.',
     controlsDescription: 'Curious how the controls feel? Warm up with the arrow keys and Space in a small practice space.',
-    local: 'Local trial available', preparing: 'Release in preparation', start: 'Start Batter Journey', status: 'View Batter Journey status',
+    local: 'Local trial available', preparing: 'Release in preparation', start: 'Start Batter Journey', status: 'View Batter Journey status', battingPractice: '10-Pitch Batting Practice',
     schedule: '144-game season', unavailable: 'Career play, player saves and recovery are not available here yet.',
   },
 }
@@ -129,24 +135,30 @@ for (const locale of ['ko', 'en']) {
     }
   })
 
-  test(`${locale} 야구 카드는 같은 육성 경로에서 로컬 체험과 운영 준비 상태를 구분한다`, () => {
+  test(`${locale} 야구 카드는 육성 상태와 별개로 10구 연습 링크를 제공한다`, () => {
     const text = expected[locale]
     for (const environment of ['development', 'production']) {
       const { html, seen } = renderPage('pages/playground/index.js', { locale, environment })
-      const link = anchor(html, '/playground/baseball/career')
+      const card = baseballCard(html)
+      const link = anchor(card, '/playground/baseball/career')
+      const practiceLink = anchor(card, '/playground/baseball')
       const development = environment === 'development'
-      assert.ok(link.text.includes(text.name))
-      assert.ok(link.text.includes(BASEBALL_CAREER_BRAND[locale].description))
-      assert.ok(link.text.includes(text.schedule), '새 선수의 시즌 분량을 표시한다')
+      assert.ok(plain(card).includes(text.name))
+      assert.ok(plain(card).includes(BASEBALL_CAREER_BRAND[locale].description))
+      assert.ok(plain(card).includes(text.schedule), '새 선수의 시즌 분량을 표시한다')
       assert.ok(link.attributes.includes(`data-availability="${development ? 'local-trial' : 'preparing'}"`))
       assert.ok(link.attributes.includes('aria-describedby="playground-baseball-description"'))
-      assert.ok(link.html.includes('id="playground-baseball-description"'))
-      assert.ok(link.text.includes(development ? text.local : text.preparing))
+      assert.ok(card.includes('id="playground-baseball-description"'))
+      assert.ok(plain(card).includes(development ? text.local : text.preparing))
       assert.ok(link.attributes.includes(`aria-label="${development ? text.start : text.status}"`))
-      assert.equal(link.text.includes(development ? text.preparing : text.start), false)
-      const nextLink = seen.links.find(item => item.href === '/playground/baseball/career')
-      assert.equal(nextLink.prefetch, false)
-      assert.equal(nextLink.locale, undefined, '목록 링크는 다른 언어를 강제로 지정하지 않는다')
+      assert.equal(plain(card).includes(development ? text.preparing : text.start), false)
+      assert.ok(practiceLink.text.includes(text.battingPractice))
+      assert.deepEqual(card.match(/<\/?a\b/gu), ['<a', '</a', '<a', '</a'])
+      for (const href of ['/playground/baseball/career', '/playground/baseball']) {
+        const nextLink = seen.links.find(item => item.href === href)
+        assert.equal(nextLink.prefetch, false)
+        assert.equal(nextLink.locale, undefined, '목록 링크는 다른 언어를 강제로 지정하지 않는다')
+      }
       assert.ok(seen.shells[0].description.includes(text.name))
       assert.equal(seen.shells[0].title, locale === 'ko' ? '놀이터 | 최지훈 포트폴리오' : 'Playground | Jihoon Choi Portfolio')
     }
@@ -196,11 +208,13 @@ test('지정 Preview 표시는 한영 카드와 직접 육성 진입에서만 �
   for (const locale of ['ko', 'en']) {
     const props = { baseballCareerAvailability: 'preview' }
     const landing = renderPage('pages/playground/index.js', { locale, props })
-    const card = anchor(landing.html, '/playground/baseball/career')
-    assert.ok(card.attributes.includes('data-availability="preview-trial"'))
-    assert.ok(card.attributes.includes(`aria-label="${expected[locale].start}"`))
-    assert.ok(card.text.includes(locale === 'ko' ? 'Preview 검수' : 'Preview test'))
-    assert.equal(card.text.includes(expected[locale].preparing), false)
+    const card = baseballCard(landing.html)
+    const link = anchor(card, '/playground/baseball/career')
+    assert.ok(link.attributes.includes('data-availability="preview-trial"'))
+    assert.ok(link.attributes.includes(`aria-label="${expected[locale].start}"`))
+    assert.ok(plain(card).includes(locale === 'ko' ? 'Preview 검수' : 'Preview test'))
+    assert.equal(plain(card).includes(expected[locale].preparing), false)
+    assert.ok(anchor(card, '/playground/baseball').text.includes(expected[locale].battingPractice))
     assert.equal(landing.seen.careerLoads, 0, '카드는 저장 클라이언트를 시작하지 않는다')
     const page = renderPage('pages/playground/baseball/career.js', { locale, props })
     assert.equal(page.seen.careerLoads, 1)
@@ -216,11 +230,13 @@ test('운영이 허용된 한영 카드와 직접 진입은 공개 플레이 상
   for (const locale of ['ko', 'en']) {
     const props = { baseballCareerAvailability: 'production' }
     const landing = renderPage('pages/playground/index.js', { locale, props })
-    const card = anchor(landing.html, '/playground/baseball/career')
-    assert.ok(card.attributes.includes('data-availability="available"'))
-    assert.ok(card.attributes.includes(`aria-label="${expected[locale].start}"`))
-    assert.ok(card.text.includes(locale === 'ko' ? '플레이 가능' : 'Ready to play'))
-    assert.ok(!card.text.includes(expected[locale].preparing) && !card.text.includes('Preview'))
+    const card = baseballCard(landing.html)
+    const link = anchor(card, '/playground/baseball/career')
+    assert.ok(link.attributes.includes('data-availability="available"'))
+    assert.ok(link.attributes.includes(`aria-label="${expected[locale].start}"`))
+    assert.ok(plain(card).includes(locale === 'ko' ? '플레이 가능' : 'Ready to play'))
+    assert.ok(!plain(card).includes(expected[locale].preparing) && !plain(card).includes('Preview'))
+    assert.ok(anchor(card, '/playground/baseball').text.includes(expected[locale].battingPractice))
     assert.equal(landing.seen.careerLoads, 0)
     const page = renderPage('pages/playground/baseball/career.js', { locale, props })
     assert.equal(page.seen.careerLoads, 1)

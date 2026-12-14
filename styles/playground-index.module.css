@@ -147,6 +147,56 @@
 .baseballBall::after { right:-31px; }
 .baseballAvailability { display:inline-flex; align-self:flex-start; margin-top:12px!important; padding:4px 8px; border:1px solid var(--line); border-radius:4px; color:var(--accent)!important; background:var(--soft); font-size:10px; line-height:1.5; }
 .baseballNotice { margin-top:13px!important; font-size:11px; line-height:1.8; color:var(--muted)!important; }
+.baseballCard {
+  position: relative;
+  isolation: isolate;
+}
+.baseballActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  width: 100%;
+  margin-top: auto;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+.baseballActions a {
+  display: inline-flex;
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid var(--ink);
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 550;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.baseballActions a:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+.baseballActions .baseballCareerAction {
+  background: var(--ink);
+  color: var(--paper);
+}
+.baseballCareerAction::after {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  content: "";
+}
+.baseballActions .baseballPracticeAction {
+  position: relative;
+  z-index: 3;
+  background: var(--surface);
+  color: var(--ink);
+}
+.baseballPracticeAction:hover { background: var(--soft); }
 .careerNotice { width:calc(100% - 48px); max-width:780px; margin:auto; padding:48px 0; overflow-wrap:anywhere; }
 .careerNotice h1 { margin:18px 0!important; color:var(--ink); font-size:clamp(30px,6vw,44px); font-weight:600; line-height:1.35; }
 .careerNotice>p { margin:15px 0; color:var(--muted); line-height:1.9; }
